@@ -5,7 +5,7 @@ description: Run a multi-model audit (several AI models review the same work ind
 
 # Multi-model audit
 
-Several reviewers from different model families audit the same work independently. Each runs through its official CLI (Codex, Claude Code, Antigravity `agy`) inside its own outer macOS sandbox, built by `scripts/run-reviewer.sh`. Inside, a reviewer can do anything that makes the review better: run any code, install packages into its folder, use the web, use helper agents, read the whole project under audit and take hours. It cannot change the user's work or settings, read other projects' files or credential files, keep anything that later runs outside the sandbox, or reach other apps and services on this Mac.
+Several reviewers from different model families audit the same work independently. Each runs through its official CLI (Codex, Claude Code, Antigravity `agy`) inside its own outer macOS sandbox, built by `scripts/run-reviewer.sh`. The launcher gives each reviewer a writable scratch folder and the screened material its orchestrator grants. Reviewers can run code, install packages into scratch and use the web. The same-user isolation limits below apply to every launch.
 
 **Known limits** (details in `reference.md`; read them before deciding what to grant): a reviewer can read the arguments and environment variables of the user's other processes, which can hold other sessions' sign-in tokens; Claude and Gemini reviewers can read keychain items that trust `/usr/bin/security` (both sign in that way); Codex and Gemini reviewers share their own CLI's history and state; a Gemini reviewer can reach services on this Mac (its helper needs localhost); other devices on the network are reachable. Running reviewers as a separate macOS user would close most of these.
 
@@ -24,6 +24,7 @@ Several reviewers from different model families audit the same work independentl
 
 - An audit request authorizes reviewing. Fixing between rounds needs the user's request for fixes ("audit and fix", "keep fixing").
 - Use the models, efforts, order and round limit the user (or a project rule) names; stages the user orders run in order, and reviewers within a stage run in parallel. Otherwise use the newest strong model of each available family at high effort: OpenAI through Codex (slugs in `models_cache.json` of the Codex home used), Anthropic through Claude Code (`--model` alias), Google through agy (`agy models`; the effort is part of the id). Record requested and confirmed model and effort.
+- Before parallel launches that need permission to share private material, show one inventory of the frozen files and grants, the data categories, and every receiving provider. Link the exact file list or record its digest and point out the relevant same-user isolation limits above or in `reference.md`. Reuse existing consent that covers the same material, grants and providers. Resolve any new recipient or broader disclosure before its launch. A refused transfer stays stopped for that scope.
 - The orchestrator prepares, verifies findings and fixes; it never counts as a reviewer.
 
 ## Prepare
