@@ -1,6 +1,6 @@
 ---
 name: playbook-tools
-description: Installs and checks the agent-playbook's recommended tools (humanizer, humanize-korean, the bundled agent-selected ponytail-pass, hyperframes video skills, frontend-design, web-design-guidelines) in Claude Code and Codex, and checks that the playbook itself is running. Use when the user says "install the playbook tools", sets up a new computer, or asks whether their tools or the playbook are working.
+description: Install or check Agent Playbook tools in Claude Code and Codex, including humanizer, humanize-korean, ponytail-pass, HyperFrames, frontend-design, web-design-guidelines, NVIDIA SkillSpector and SkillEvaluator, Docling and Xcode skills. Use for "install the playbook tools", first-time setup or a tools status check.
 ---
 
 # Playbook tools
@@ -12,10 +12,10 @@ Run `python3 scripts/playbook.py status` from this plugin's folder. Each app the
 ## 2. Tools
 
 1. Read `tools/tools.md` in this plugin's folder.
-2. Follow the Ponytail migration notes in `tools/tools.md`: its upstream plugin stays disabled; the bundled agent-selected `ponytail-pass` is already available. An authorized tools setup covers this migration. Do not enable Ponytail to make a status table look complete.
-3. For each tool and each app the user has, run the check and build a short table: installed, missing, or installed but switched off.
-4. Ask which missing tools to install, per app. Mention what each is for in a few words; don't assume they want all of them.
-5. Install the chosen ones with the listed commands, one tool at a time. If a command asks questions, answer from the table or ask the user. Don't install Node.js without asking.
-6. Run the checks again and report the final table, including anything the user has to do themselves (signing in, approving Codex hooks, restarting an app).
+2. During a general tools setup or a Ponytail migration, follow the Ponytail section in `tools/tools.md`. Keep the upstream plugin disabled and use the bundled `ponytail-pass`. A request for a single tool covers that tool.
+3. Use the person's work to narrow the list. Offer SkillSpector to people who install outside skills, SkillEvaluator to skill authors, Docling for difficult documents and Apple’s skills for Xcode projects. If they named a tool, go straight to it.
+4. Check each relevant app for the skill and its shell for the CLI. A bundled skill can be available while its command is missing. Report what works and which choices still need a dependency.
+5. Install the tools and app scopes the person chose. Reuse a working CLI across apps that can reach it. For a missing prerequisite such as Node.js, uv, a Python runtime or Xcode, describe the download and get their choice. A plugin update alone requests no tool installs.
+6. Repeat each selected tool's check from the app where it will run. For newly imported Apple skills, also check the skill picker in a fresh session. Report any remaining app approval or setup step.
 
 Skip tools the user already gets another way, such as a synced or customized copy; installing a second copy makes it appear twice.

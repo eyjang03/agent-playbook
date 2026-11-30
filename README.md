@@ -16,7 +16,9 @@ A shared way of working for **Claude Code** and **Codex**: core rules, project n
 - *"Set up this project with Agent Playbook"*: sets up Git and, if you want it, a private repository in your own GitHub account. You choose whether uploads require approval or happen automatically.
 - *"Set up my rules"*: writes your personal rules file after a few questions.
 - *"Set up project notes"*: one `AGENTS.md` (merging any `CLAUDE.md` or `GEMINI.md`), a short `HANDOFF.md`, and a `LOG.md` only when the project needs one.
-- *"Install the playbook tools"*: installs the recommended skills and plugins in both apps, asking first.
+- *"Install the playbook tools"* lets you choose tools for the work you do, including Apple’s SwiftUI, Instruments and device-testing skills if you use Xcode. [Tool catalog](tools/tools.md)
+- *"Check this skill before I install it"* uses NVIDIA SkillSpector to scan its source. Skill authors can also check whether Claude Code and Codex can load their skill with NVIDIA SkillEvaluator.
+- *"Extract the table from this PDF with Docling"* reads the document locally and checks the extracted values against the source page.
 - *"Run a simplification pass on this change"*: uses the bundled `ponytail-pass` skill. Agents also select this pass themselves when the current coding task has worthwhile simplification opportunities, and skip it when it would add churn or risk. You do not need to choose whether to use it. Suggestions preserve behavior, safeguards, tests and project conventions; the pass ends with the selected task. In Claude Code use `/agent-playbook:ponytail-pass`; in Codex select `$ponytail-pass`. Keep the upstream Ponytail plugin disabled. See [migration notes](tools/tools.md#existing-ponytail-installations).
 - *"Run the new model check"*: twelve everyday situations to see how a new AI model follows your rules.
 - *"Storm research this"*: a multi-perspective, citation-verified HTML research briefing (five expert lenses, a contradiction map, and primary-source checks).

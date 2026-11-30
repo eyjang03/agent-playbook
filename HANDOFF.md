@@ -2,6 +2,8 @@
 
 Updated 2026-11-29.
 
+- Version 1.2.20 adds two bundled workflows for reviewing agent skills and extracting difficult documents. The tools setup offers NVIDIA SkillSpector, NVIDIA SkillEvaluator and Docling by use case. Apple developers can import selected skills from their installed Xcode. Add future shared tools to `tools/tools.md` with the publisher's source, who would use the tool and a check that exercises it.
+
 - Version 1.2.19 adds a pre-launch review of private packet contents, recipients and grants. Prior consent for identical inputs can be reused. The reviewer launchers and sandbox are unchanged.
 
 - Version 1.2.18 lets Codex reviewers start where 1.2.17 stopped them. Codex 0.169.1 stops at start-up when a present `agents` folder (custom agent definitions) in its home is unreadable; the profile now lets Codex read it, without changing it (found on a second Mac whose main Codex home has one). An expired Codex sign-in could not be renewed inside the sandbox, where the login is read-only ("Failed to refresh token", 401): like Claude's, the launcher now renews it first with one tiny request outside the sandbox (an empty folder, the user's configuration and rules ignored, Codex's own read-only sandbox, two-minute limit) and stops with a message if that fails. The Apple Event probe now targets Finder, which runs whenever the user is logged in (confirmed from outside with a process listing, so no permission prompt), and accepts only the sandbox's refusals (-600, -1743, -54): System Events quits when idle, and then the old probe proved nothing. Qualified with `qualify.sh` on both Macs. Hook bundles rebuilt; Codex asks to re-approve the changed hooks.
