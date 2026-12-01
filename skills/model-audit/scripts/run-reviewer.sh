@@ -111,15 +111,39 @@ roundcheck pack "$(manifest "$R/pack-master" PROMPT.md context/previous-own-repo
 
 # Codex likewise cannot save a renewed sign-in inside the sandbox (its login is read-only there; seen as "Failed to
 # refresh token ... 401"): renew it first with one tiny request outside the sandbox, from an empty folder, ignoring
-# the user's configuration and rules, in Codex's own read-only sandbox, limited to two minutes.
+# the user's configuration and rules, in Codex's own read-only sandbox. Retry the two-minute alarm once.
 if [ "$T" = codex ]; then
-  SI=$(mktemp -d "$AUD/.signin.XXXXXX")
-  ( cd "$SI" && echo "Reply with OK." | env -i HOME="$HOME" USER="$USER" LANG="${LANG:-en_US.UTF-8}" PATH="/usr/bin:/bin" CODEX_HOME="$ST" \
+  alarm_status=$((128 + $(kill -l ALRM)))
+  for probe in 1 2; do
+    SI=$(mktemp -d "$AUD/.signin.XXXXXX")
+    preflight_status=0
+    ( cd "$SI" && echo "Reply with OK." | env -i HOME="$HOME" USER="$USER" LANG="${LANG:-en_US.UTF-8}" PATH="/usr/bin:/bin" CODEX_HOME="$ST" \
       /usr/bin/perl -e 'alarm 120; exec @ARGV' "$BIN" exec -m "$M" --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check \
-      -s read-only -C "$SI" -o "$SI/reply.md" - > "$A/codex-signin.log" 2>&1 ) && [ -s "$SI/reply.md" ] && ok=yes || ok=no
-  rm -rf "${SI:?}"
-  [ "$ok" = yes ] || { echo "rejected=Codex could not sign in even outside the sandbox (see codex-signin.log)" >> "$A/meta.txt"
-    echo "$T $M: Codex could not sign in even outside the sandbox; sign in with CODEX_HOME=$ST codex login ($A)" >&2; exit 2; }
+      -s read-only -C "$SI" -o "$SI/reply.md" - > "$A/codex-signin.log" 2>&1 ) || preflight_status=$?
+    ok=no; [ "$preflight_status" -eq 0 ] && [ -s "$SI/reply.md" ] && ok=yes
+    rm -rf "${SI:?}"
+    [ "$ok" = yes ] && break
+
+    if [ "$preflight_status" -eq "$alarm_status" ]; then
+      if [ "$probe" -eq 1 ]; then
+        mv "$A/codex-signin.log" "$A/codex-signin-first.log"
+        echo "note=Codex preflight timed out after 120 seconds; retrying once" >> "$A/meta.txt"
+        echo "$T $M: Codex preflight timed out after 120 seconds; retrying once ($A)" >&2
+        continue
+      fi
+      reason="Codex preflight timed out after two 120-second attempts"
+      detail="see codex-signin-first.log and codex-signin.log"
+    elif grep -Eiq '401 Unauthorized|failed to refresh (the )?(access )?token|access token could not be refreshed|authentication (failed|required)' "$A/codex-signin.log"; then
+      reason="Codex preflight authentication failed"
+      detail="see codex-signin.log; sign in with CODEX_HOME=$ST codex login"
+    else
+      reason="Codex preflight produced no usable reply (exit $preflight_status)"
+      detail="see codex-signin.log"
+    fi
+    echo "rejected=$reason ($detail)" >> "$A/meta.txt"
+    echo "$T $M: $reason; $detail ($A)" >&2
+    exit 2
+  done
 fi
 
 # inputs that already differ from the round's (or could not be fingerprinted) end the attempt before any CLI starts

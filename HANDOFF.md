@@ -1,6 +1,8 @@
 # Handoff
 
-Updated 2026-11-29.
+Updated 2026-12-01.
+
+- Version 1.2.21 retries a timed-out Codex sign-in probe once before starting the review and retains both probe logs. The launcher reports a repeat timeout as a startup failure and gives sign-in instructions when it detects an authentication error.
 
 - Version 1.2.20 adds two bundled workflows for reviewing agent skills and extracting difficult documents. The tools setup offers NVIDIA SkillSpector, NVIDIA SkillEvaluator and Docling by use case. Apple developers can import selected skills from their installed Xcode. Add future shared tools to `tools/tools.md` with the publisher's source, who would use the tool and a check that exercises it.
 

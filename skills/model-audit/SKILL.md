@@ -41,7 +41,7 @@ Several reviewers from different model families audit the same work independentl
 scripts/run-reviewer.sh <claude|codex|agy> <model> <effort, or - for agy> "$A/<round>/<reviewer>" [grant ...]
 ```
 
-- Start every reviewer of a round in parallel, in the background, from the agent app. A minute in, read each attempt's `run.log` for sign-in or start-up errors; fix and relaunch rather than drop a reviewer. `AUDIT_TIMEOUT_MIN` limits a run (default 240); a failure returns within seconds.
+- Start every reviewer of a round in parallel, in the background, from the agent app. A minute in, check the startup logs and `run.log`. Let a timed-out Codex preflight complete its automatic retry before deciding whether to relaunch. Fix other startup failures before relaunching. `AUDIT_TIMEOUT_MIN` limits the sandboxed review (default 240 minutes).
 - The launcher collects `report.md` only if the run completed cleanly, the reply starts with an exact verdict and has both required sections, nothing outside the reviewer's folder was changed, no process survived, and the reviewer's inputs, grants and shared pack match the round's first reviewer's. Otherwise it says why (`meta.txt`, `rejected=`); the raw reply is still in `response.md` or `out`. Do not edit or commit a granted project while a round runs.
 - **A collected READY is provisional:** confirm that the reviewer did its essential checks before recording READY. A rejected run is rerun once; if it fails again, record the review as incomplete.
 - If a Gemini reviewer stops on quota, record that review as incomplete and resume it through the launcher later; feedback gathered another way is supplemental only.
