@@ -1,6 +1,8 @@
 /* Prints the pids of this user's processes that belong to one reviewer's sandbox: sandboxed, allowed to write the
    reviewer's tmp folder, NOT allowed to write the audit folder above it (which excludes system services whose own
    sandboxes allow writing anywhere under /tmp), and started at or after <start epoch>. Only reports; never signals.
+   A process counts as this user's by effective or real user, so one that runs as another user for this user (a
+   setuid program such as the root-owned login of a terminal window) is classified by its sandbox like any other.
    Exit 0: the list is complete. Exit 3: a live candidate could not be classified (the scan is inconclusive).
    Usage: boxcheck <reviewer tmp folder> <audit folder> <start epoch> */
 #include <errno.h>
@@ -24,17 +26,19 @@ int main(int argc, char **argv) {
     uid_t me = getuid(); int unknown = 0;
     for (int i = 0; i < n; i++) {
         struct proc_bsdinfo info;
-        if (proc_pidinfo(pids[i], PROC_PIDTBSDINFO, 0, &info, sizeof info) != sizeof info) {
-            /* details refused (for example a root-owned login process of this user's terminal): the kernel's process
-               table still gives owner, start time and state; only a live process of this user that started during
-               the attempt and still cannot be read leaves ownership unknown */
+        if (proc_pidinfo(pids[i], PROC_PIDTBSDINFO, 0, &info, sizeof info) == sizeof info) {
+            if (info.pbi_uid != me || (long)info.pbi_start_tvsec < since) continue;
+        } else {
+            /* details refused (a process running as another user, for example the root-owned login that a terminal
+               window opened during the review starts for this user): the kernel's process table still gives owner,
+               start time and state. A live one of this user's from this attempt is asked the same sandbox questions
+               below, which the kernel answers for any process: a sandbox is inherited and cannot be left, so one that
+               is not sandboxed (that login) cannot be a reviewer's, and one in this reviewer's sandbox is listed */
             struct kinfo_proc kp; size_t len = sizeof kp; int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, pids[i]};
-            if (pids[i] > 1 && sysctl(mib, 4, &kp, &len, NULL, 0) == 0 && len == sizeof kp && kp.kp_proc.p_stat != SZOMB
-                && (kp.kp_eproc.e_ucred.cr_uid == me || kp.kp_eproc.e_pcred.p_ruid == me)
-                && (long)kp.kp_proc.p_starttime.tv_sec >= since) unknown++;
-            continue;   /* exited, another user's, or older than this attempt */
+            if (pids[i] <= 1 || sysctl(mib, 4, &kp, &len, NULL, 0) != 0 || len != sizeof kp || kp.kp_proc.p_stat == SZOMB
+                || (kp.kp_eproc.e_ucred.cr_uid != me && kp.kp_eproc.e_pcred.p_ruid != me)
+                || (long)kp.kp_proc.p_starttime.tv_sec < since) continue;   /* exited, another user's, or older than this attempt */
         }
-        if (info.pbi_uid != me || (long)info.pbi_start_tvsec < since) continue;
         /* an error (-1) for a process that is still alive leaves its ownership unknown: never silently skipped */
         int sb = sandbox_check(pids[i], NULL, 0);
         int wt = sb == 1 ? sandbox_check(pids[i], "file-write-data", SANDBOX_FILTER_PATH | SANDBOX_CHECK_NO_REPORT, argv[1]) : 1;

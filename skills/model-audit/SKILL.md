@@ -18,7 +18,7 @@ Several reviewers from different model families audit the same work independentl
 - The orchestrating agent must start `scripts/run-reviewer.sh` outside its own sandbox (Codex: with the user's approval; Claude Code: its normal shell). Start it from the agent app on that Mac, not over SSH: an SSH session cannot use the keychain that Claude and agy sign in through.
 - **Where it cannot run** (no macOS sandbox, or a CLI missing): fall back to a read-only review through the `codex` or `gemini` skill with an evidence pack, and tell the user that reviewer could not run code.
 - **Settings are the same for every launch of a round and for the fixture script:** export them once (see `reference.md`); paths must be absolute.
-- **Qualify first:** run `scripts/qualify.sh` (from the agent app on that Mac) before the first audit on a Mac and after any change to macOS, a CLI or these scripts. It runs a cheap-model capability check through each installed CLI and exits 0 only when every check and teardown passed (§ Qualification in `reference.md`).
+- **Qualify first:** run `scripts/qualify.sh` (from the agent app on that Mac) before the first audit on a Mac and after any change to macOS, a CLI or these scripts. It runs a cheap-model capability check through each installed CLI, tests the launcher's leftover-process scan, and exits 0 only when every check, teardown and scan test passed (§ Qualification in `reference.md`).
 
 ## Panel and authorization
 
